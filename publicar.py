@@ -124,12 +124,15 @@ def main():
     repetido = any((m.get("caption") or "").strip().startswith(primeira) for m in hoje)
 
     if simular:
-        print(f"Conta OK ({USERNAME}). Feed {'já publicado hoje' if repetido else 'seria publicado'}; story seria publicado.")
+        print(f"Conta OK ({USERNAME}). " + ("Item já publicado hoje; nada seria repetido." if repetido else "Feed e story seriam publicados."))
         return
 
     permalink = None
     if repetido:
-        print("Feed: já publicado hoje, não repeti.")
+        # Feed e story saem juntos: se o feed deste item já foi publicado hoje,
+        # o story também já foi. Não publica nada de novo.
+        print("Este item já foi publicado hoje (feed e story). Nada foi repetido.")
+        return
     else:
         c = mcp.tool("INSTAGRAM_POST_IG_USER_MEDIA", {"ig_user_id": IG_USER_ID, "image_url": item["feed_url"], "caption": item["legenda"]})
         p = mcp.tool("INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH", {"ig_user_id": IG_USER_ID, "creation_id": str(c["id"])})
